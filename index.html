@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ATS Academic Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --primary: #004b8d;
+      --primary-light: #e3f2fd;
+      --accent: #f9a825;
+      --bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --text: #222;
+      --muted: #666;
+      --danger: #c62828;
+      --success: #2e7d32;
+      --radius-lg: 16px;
+      --radius-sm: 10px;
+      --shadow-soft: 0 8px 25px rgba(0, 0, 0, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #e3f2fd, #f4f6f8);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      width: 100%;
+      max-width: 1100px;
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 22px;
+      background: linear-gradient(120deg, var(--primary), #0d47a1);
+      color: #fff;
+    }
+
+    header img {
+      height: 58px;
+      width: 58px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      object-fit: cover;
+      background: #fff;
+    }
+
+    .header-text {
+      flex: 1;
+    }
+
+    .header-text h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-text p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .scoreboard {
+      padding: 10px 22px;
+      background: var(--primary-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .scoreboard span {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    main {
+      padding: 18px 22px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      padding: 18px 18px 20px;
+    }
+
+    .card h2 {
+      margin-bottom: 8px;
+      font-size: 1.3rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2::before {
+      content: "🎮";
+      font-size: 1.2rem;
+    }
+
+    .card p.subtitle {
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid rgba(0,0,0,0.06);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 11px rgba(0,0,0,0.07);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .btn-primary {
+      background: linear-gradient(120deg, var(--primary), #1976d2);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-primary-outline {
+      color: var(--primary);
+      background: #fff;
+      border-color: var(--primary-light);
+    }
+
+    .btn-secondary {
+      background: #fffde7;
+      color: #f57f17;
+      border-color: #fff3cd;
+    }
+
+    .btn-small {
+      font-size: 0.85rem;
+      padding: 6px 10px;
+    }
+
+    .btn-wide {
+      min-width: 120px;
+      justify-content: center;
+    }
+
+    .breadcrumb {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .breadcrumb span {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .quiz-question {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 6px;
+    }
+
+    .option-btn {
+      text-align: left;
+      justify-content: flex-start;
+    }
+
+    .option-btn.correct {
+      background: #e8f5e9;
+      border-color: #a5d6a7;
+      color: var(--success);
+    }
+
+    .option-btn.incorrect {
+      background: #ffebee;
+      border-color: #ef9a9a;
+      color: var(--danger);
+    }
+
+    .feedback {
+      font-size: 0.9rem;
+      min-height: 20px;
+      margin-top: 4px;
+    }
+
+    .feedback.correct {
+      color: var(--success);
+    }
+
+    .feedback.incorrect {
+      color: var(--danger);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    .pill span {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .footer-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: right;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .header-text h1 {
+        font-size: 1.25rem;
+      }
+
+      main {
+        padding: 14px;
+      }
+
+      .card {
+        padding: 14px 12px 16px;
+      }
+
+      .quiz-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header with logo and ATS name -->
+  <header>
+    <!-- Replace src with your real school logo file -->
+    <img src="school-logo.png" alt="School Logo">
+    <div class="header-text">
+      <h1>Applied Technology School (ATS)</h1>
+      <p>Academic Challenge • Biology • Chemistry • Physical Education</p>
+    </div>
+  </header>
+
+  <!-- Scoreboard -->
+  <div class="scoreboard">
+    <div>👤 Player: <span id="playerNameDisplay">High School Student</span></div>
+    <div>⭐ Score: <span id="scoreDisplay">0</span> pts</div>
+  </div>
+
+  <main>
+    <!-- SUBJECT SELECTION SCREEN -->
+    <section id="screen-subjects" class="screen active">
+      <div class="card">
+        <h2>Choose Your Subject</h2>
+        <p class="subtitle">Start by selecting a subject. Then pick a topic and difficulty level to earn points!</p>
+
+        <div class="chip-row">
+          <button class="btn btn-primary btn-wide subject-btn" data-subject="Biology">🧬 Biology</button>
+          <button class="btn btn-primary btn-wide subject-btn" data-subject="Chemistry">⚗️ Chemistry</button>
+          <button class="btn btn-primary btn-wide subject-btn" data-subject="PE">🏃‍♂️ Physical Education (PE)</button>
+        </div>
+
+        <div class="footer-note">
+          Tip: Easy = practice, Hard = boss level! 💪
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC SELECTION SCREEN -->
+    <section id="screen-topics" class="screen">
+      <div class="card">
+        <div class="breadcrumb">
+          Subject: <span id="crumb-subject"></span> ▸ Topic
+        </div>
+        <h2>Choose a Topic</h2>
+        <p class="subtitle">Select a topic to explore questions from your chosen subject.</p>
+
+        <div id="topicsContainer" class="chip-row"></div>
+
+        <div class="actions-row" style="margin-top: 14px;">
+          <button class="btn btn-small btn-primary-outline" id="backToSubjectsBtn">← Back to Subjects</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="screen-levels" class="screen">
+      <div class="card">
+        <div class="breadcrumb">
+          Subject: <span id="crumb-subject-2"></span> ▸ Topic: <span id="crumb-topic"></span> ▸ Level
+        </div>
+        <h2>Select Difficulty Level</h2>
+        <p class="subtitle">Each correct answer gives you +10 points, no matter the level.</p>
+
+        <div class="chip-row">
+          <button class="btn btn-secondary btn-wide level-btn" data-level="Easy">🙂 Easy</button>
+          <button class="btn btn-secondary btn-wide level-btn" data-level="Medium">😎 Medium</button>
+          <button class="btn btn-secondary btn-wide level-btn" data-level="Hard">🔥 Hard</button>
+        </div>
+
+        <div class="actions-row" style="margin-top: 14px;">
+          <button class="btn btn-small btn-primary-outline" id="backToTopicsBtn">← Back to Topics</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="screen-quiz" class="screen">
+      <div class="card">
+        <div class="breadcrumb">
+          Subject: <span id="crumb-subject-3"></span> ▸ Topic: <span id="crumb-topic-2"></span> ▸ Level: <span id="crumb-level"></span>
+        </div>
+
+        <div class="quiz-meta">
+          <div class="pill">
+            Question <span id="questionNumber">1</span> / <span id="totalQuestions">1</span>
+          </div>
+          <div class="pill">
+            Current Score: <span id="scoreInline">0</span> pts
+          </div>
+        </div>
+
+        <div class="quiz-question" id="questionText">
+          <!-- Question text goes here -->
+        </div>
+
+        <div class="options" id="optionsContainer">
+          <!-- Option buttons go here -->
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="actions-row" id="quizActions">
+          <!-- Dynamic buttons (Next / Play again / Back) will appear here -->
+        </div>
+
+        <div class="footer-note">
+          Answer carefully – you only get points for the first correct attempt per question!
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // ---------------------------
+  // QUESTION BANK
+  // ---------------------------
+  const questions = {
+    Biology: {
+      "Cell Cycle": {
+        Easy: [
+          {
+            q: "Which phase of the cell cycle is when the cell grows and performs normal functions?",
+            options: ["Mitosis", "Interphase", "Cytokinesis", "Anaphase"],
+            answer: 1
+          },
+          {
+            q: "What is the main purpose of mitosis?",
+            options: ["Energy production", "DNA repair", "Cell division to make identical cells", "Protein synthesis"],
+            answer: 2
+          },
+          {
+            q: "During which phase does the DNA copy itself?",
+            options: ["S phase of Interphase", "Prophase", "Anaphase", "Cytokinesis"],
+            answer: 0
+          }
+        ],
+        Medium: [
+          {
+            q: "In which phase of mitosis do chromosomes line up in the middle of the cell?",
+            options: ["Prophase", "Metaphase", "Anaphase", "Telophase"],
+            answer: 1
+          },
+          {
+            q: "Cytokinesis in animal cells usually results in:",
+            options: ["Two nuclei in one cell", "Two separate daughter cells", "Four daughter cells", "One larger cell"],
+            answer: 1
+          },
+          {
+            q: "What structure helps pull chromatids apart during anaphase?",
+            options: ["Cell wall", "Centrioles and spindle fibers", "Ribosomes", "Vacuoles"],
+            answer: 1
+          }
+        ],
+        Hard: [
+          {
+            q: "What is the correct order of the phases of mitosis?",
+            options: [
+              "Metaphase → Prophase → Anaphase → Telophase",
+              "Prophase → Telophase → Metaphase → Anaphase",
+              "Prophase → Metaphase → Anaphase → Telophase",
+              "Telophase → Anaphase → Metaphase → Prophase"
+            ],
+            answer: 2
+          },
+          {
+            q: "If a body cell with 46 chromosomes divides by mitosis, each daughter cell will have:",
+            options: ["23 chromosomes", "46 chromosomes", "92 chromosomes", "It depends on the cell type"],
+            answer: 1
+          },
+          {
+            q: "Uncontrolled cell division is most closely related to:",
+            options: ["Cancer", "Digestion", "Breathing", "Homeostasis"],
+            answer: 0
+          }
+        ]
+      },
+      "Human Body Systems": {
+        Easy: [
+          {
+            q: "Which body system is responsible for pumping blood around the body?",
+            options: ["Digestive system", "Circulatory system", "Respiratory system", "Skeletal system"],
+            answer: 1
+          },
+          {
+            q: "Which system includes the brain and spinal cord?",
+            options: ["Endocrine system", "Respiratory system", "Nervous system", "Urinary system"],
+            answer: 2
+          },
+          {
+            q: "The lungs are mainly part of which body system?",
+            options: ["Respiratory system", "Skeletal system", "Digestive system", "Reproductive system"],
+            answer: 0
+          }
+        ],
+        Medium: [
+          {
+            q: "Which two systems work together to deliver oxygen to cells and remove carbon dioxide?",
+            options: [
+              "Digestive and immune systems",
+              "Respiratory and circulatory systems",
+              "Nervous and skeletal systems",
+              "Urinary and reproductive systems"
+            ],
+            answer: 1
+          },
+          {
+            q: "Bones, ligaments, and joints belong mainly to the:",
+            options: ["Skeletal system", "Muscular system", "Endocrine system", "Integumentary system"],
+            answer: 0
+          },
+          {
+            q: "Which system controls body activities using hormones?",
+            options: ["Nervous system", "Endocrine system", "Digestive system", "Immune system"],
+            answer: 1
+          }
+        ],
+        Hard: [
+          {
+            q: "Which structure in the circulatory system prevents backflow of blood?",
+            options: ["Capillaries", "Alveoli", "Valves", "Bronchioles"],
+            answer: 2
+          },
+          {
+            q: "Gas exchange in the lungs occurs in the:",
+            options: ["Trachea", "Alveoli", "Bronchi", "Diaphragm"],
+            answer: 1
+          },
+          {
+            q: "Which system is most directly involved in defending the body against pathogens?",
+            options: ["Integu­mentary system", "Immune / lymphatic system", "Reproductive system", "Respiratory system"],
+            answer: 1
+          }
+        ]
+      }
+    },
+
+    Chemistry: {
+      "Atomic Structure": {
+        Easy: [
+          {
+            q: "The center of an atom is called the:",
+            options: ["Electron", "Nucleus", "Neutron", "Shell"],
+            answer: 1
+          },
+          {
+            q: "Which particle has a negative charge?",
+            options: ["Proton", "Neutron", "Electron", "Nucleus"],
+            answer: 2
+          },
+          {
+            q: "Protons have which type of charge?",
+            options: ["Positive", "Negative", "Neutral", "No charge"],
+            answer: 0
+          }
+        ],
+        Medium: [
+          {
+            q: "The atomic number of an element is equal to the number of:",
+            options: ["Neutrons", "Electrons + neutrons", "Protons", "Protons + neutrons"],
+            answer: 2
+          },
+          {
+            q: "Isotopes of the same element have:",
+            options: [
+              "Different numbers of protons",
+              "Different numbers of neutrons",
+              "Different atomic numbers",
+              "Completely different chemical behavior"
+            ],
+            answer: 1
+          },
+          {
+            q: "Electrons are found in:",
+            options: ["The nucleus", "Energy levels (shells)", "Neutron clouds", "Proton rings"],
+            answer: 1
+          }
+        ],
+        Hard: [
+          {
+            q: "An atom has 11 protons and 12 neutrons. Its mass number is:",
+            options: ["11", "12", "22", "23"],
+            answer: 3
+          },
+          {
+            q: "Which statement best describes an ion?",
+            options: [
+              "An atom that has lost or gained electrons",
+              "An atom with extra neutrons",
+              "An atom that has split in half",
+              "An atom with no charge"
+            ],
+            answer: 0
+          },
+          {
+            q: "A neutral atom of sodium has 11 electrons. If it loses one electron, its charge becomes:",
+            options: ["–1", "+1", "+2", "0"],
+            answer: 1
+          }
+        ]
+      },
+      "Chemical Reactions": {
+        Easy: [
+          {
+            q: "A chemical reaction is a process in which:",
+            options: [
+              "Energy is created",
+              "New substances are formed",
+              "Atoms disappear",
+              "Only physical changes occur"
+            ],
+            answer: 1
+          },
+          {
+            q: "Which of the following is a sign of a chemical reaction?",
+            options: [
+              "Change in shape only",
+              "Change of state only",
+              "Color change or gas production",
+              "Breaking into smaller pieces"
+            ],
+            answer: 2
+          },
+          {
+            q: "In an exothermic reaction, energy is:",
+            options: ["Absorbed", "Released", "Destroyed", "Stored forever"],
+            answer: 1
+          }
+        ],
+        Medium: [
+          {
+            q: "The substances present before a chemical reaction are called:",
+            options: ["Products", "Reactants", "Solvents", "Solutes"],
+            answer: 1
+          },
+          {
+            q: "Which law states that mass is conserved during a chemical reaction?",
+            options: [
+              "Law of Energy Loss",
+              "Law of Constant Motion",
+              "Law of Conservation of Mass",
+              "Law of Atomic Structure"
+            ],
+            answer: 2
+          },
+          {
+            q: "Which of the following is a balanced equation?",
+            options: [
+              "H₂ + O₂ → H₂O",
+              "2H₂ + O₂ → 2H₂O",
+              "H₂ + 2O₂ → H₂O",
+              "2H₂ + 2O₂ → H₂O"
+            ],
+            answer: 1
+          }
+        ],
+        Hard: [
+          {
+            q: "In the reaction: 2Mg + O₂ → 2MgO, the reactant being oxidized is:",
+            options: ["Mg", "O₂", "MgO", "Both Mg and O₂"],
+            answer: 0
+          },
+          {
+            q: "A reaction that absorbs heat from its surroundings is called:",
+            options: ["Exothermic", "Endothermic", "Isotonic", "Ionic"],
+            answer: 1
+          },
+          {
+            q: "Which type of reaction is: AB → A + B?",
+            options: ["Combination", "Decomposition", "Single displacement", "Double displacement"],
+            answer: 1
+          }
+        ]
+      }
+    },
+
+    PE: {
+      "Fitness Basics": {
+        Easy: [
+          {
+            q: "How many minutes of moderate physical activity are recommended for teens most days of the week?",
+            options: ["10 minutes", "30–60 minutes", "2 hours", "5 hours"],
+            answer: 1
+          },
+          {
+            q: "Which of the following is a cardiovascular exercise?",
+            options: ["Push-ups", "Jogging", "Stretching", "Plank"],
+            answer: 1
+          },
+          {
+            q: "Which organ mainly benefits from cardio exercise?",
+            options: ["Liver", "Heart", "Stomach", "Skin"],
+            answer: 1
+          }
+        ],
+        Medium: [
+          {
+            q: "Flexibility is best improved by:",
+            options: ["Weight lifting", "Sprinting", "Stretching", "Eating more protein"],
+            answer: 2
+          },
+          {
+            q: "Which fitness component relates to how long your muscles can work before getting tired?",
+            options: ["Strength", "Endurance", "Speed", "Power"],
+            answer: 1
+          },
+          {
+            q: "Warming up before exercise helps to:",
+            options: [
+              "Decrease blood flow",
+              "Prevent injuries",
+              "Make you more sleepy",
+              "Stop sweating"
+            ],
+            answer: 1
+          }
+        ],
+        Hard: [
+          {
+            q: "The maximum number of times your heart can beat per minute during intense exercise is called:",
+            options: [
+              "Resting heart rate",
+              "Target heart rate",
+              "Maximum heart rate",
+              "Average heart rate"
+            ],
+            answer: 2
+          },
+          {
+            q: "BMI stands for:",
+            options: [
+              "Body Mass Index",
+              "Body Muscle Indicator",
+              "Basic Metabolism Indicator",
+              "Body Movement Index"
+            ],
+            answer: 0
+          },
+          {
+            q: "Which principle describes gradually increasing the difficulty of your workouts?",
+            options: [
+              "Specificity",
+              "Overload",
+              "Reversibility",
+              "Balance"
+            ],
+            answer: 1
+          }
+        ]
+      },
+      "Healthy Lifestyle": {
+        Easy: [
+          {
+            q: "Which drink is the best choice for staying hydrated during the school day?",
+            options: ["Sugary soda", "Energy drink", "Water", "Coffee"],
+            answer: 2
+          },
+          {
+            q: "A balanced diet should include:",
+            options: [
+              "Only carbohydrates",
+              "Only protein",
+              "A mix of carbohydrates, proteins & fats",
+              "Only fats"
+            ],
+            answer: 2
+          },
+          {
+            q: "How many hours of sleep are recommended for most teenagers?",
+            options: ["3–4 hours", "5–6 hours", "8–10 hours", "11–12 hours"],
+            answer: 2
+          }
+        ],
+        Medium: [
+          {
+            q: "Which of the following is a healthy habit?",
+            options: [
+              "Skipping breakfast daily",
+              "Drinking plenty of water",
+              "Using screens late into the night",
+              "Never exercising"
+            ],
+            answer: 1
+          },
+          {
+            q: "Too much screen time can negatively affect:",
+            options: ["Sleep", "Posture", "Physical activity", "All of the above"],
+            answer: 3
+          },
+          {
+            q: "Mental health can be supported by:",
+            options: [
+              "Talking to trusted people",
+              "Ignoring stress",
+              "Never resting",
+              "Keeping all problems secret"
+            ],
+            answer: 0
+          }
+        ],
+        Hard: [
+          {
+            q: "Which nutrient is the main source of quick energy for the body?",
+            options: ["Proteins", "Carbohydrates", "Fats", "Vitamins"],
+            answer: 1
+          },
+          {
+            q: "Which of these is NOT a component of the 'health triangle'?",
+            options: ["Physical health", "Mental/emotional health", "Spiritual health", "Social health"],
+            answer: 2
+          },
+          {
+            q: "Long-term stress without healthy coping strategies can lead to:",
+            options: [
+              "Improved focus",
+              "Better sleep",
+              "Health problems and burnout",
+              "Stronger immune system"
+            ],
+            answer: 2
+          }
+        ]
+      }
+    }
+  };
+
+  // ---------------------------
+  // STATE
+  // ---------------------------
+  let currentSubject = null;
+  let currentTopic = null;
+  let currentLevel = null;
+  let currentQuestions = [];
+  let currentIndex = 0;
+
+  let score = 0;
+  const pointsPerCorrect = 10;
+  let acceptingAnswers = true;
+
+  // ---------------------------
+  // DOM ELEMENTS
+  // ---------------------------
+  const screens = {
+    subjects: document.getElementById("screen-subjects"),
+    topics: document.getElementById("screen-topics"),
+    levels: document.getElementById("screen-levels"),
+    quiz: document.getElementById("screen-quiz")
+  };
+
+  const scoreDisplay = document.getElementById("scoreDisplay");
+  const scoreInline = document.getElementById("scoreInline");
+
+  const crumbSubject = document.getElementById("crumb-subject");
+  const crumbSubject2 = document.getElementById("crumb-subject-2");
+  const crumbSubject3 = document.getElementById("crumb-subject-3");
+  const crumbTopic = document.getElementById("crumb-topic");
+  const crumbTopic2 = document.getElementById("crumb-topic-2");
+  const crumbLevel = document.getElementById("crumb-level");
+
+  const topicsContainer = document.getElementById("topicsContainer");
+
+  const questionNumber = document.getElementById("questionNumber");
+  const totalQuestions = document.getElementById("totalQuestions");
+  const questionText = document.getElementById("questionText");
+  const optionsContainer = document.getElementById("optionsContainer");
+  const feedbackEl = document.getElementById("feedback");
+  const quizActions = document.getElementById("quizActions");
+
+  const backToSubjectsBtn = document.getElementById("backToSubjectsBtn");
+  const backToTopicsBtn = document.getElementById("backToTopicsBtn");
+
+  // ---------------------------
+  // HELPER FUNCTIONS
+  // ---------------------------
+  function showScreen(name) {
+    Object.values(screens).forEach(sec => sec.classList.remove("active"));
+    screens[name].classList.add("active");
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+  }
+
+  function updateScoreDisplay() {
+    scoreDisplay.textContent = score;
+    scoreInline.textContent = score;
+  }
+
+  function createButton(text, extraClasses = []) {
+    const btn = document.createElement("button");
+    btn.classList.add("btn", ...extraClasses);
+    btn.textContent = text;
+    return btn;
+  }
+
+  // ---------------------------
+  // SUBJECT SELECTION
+  // ---------------------------
+  document.querySelectorAll(".subject-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const subject = btn.dataset.subject;
+      currentSubject = subject;
+      crumbSubject.textContent = subject;
+      crumbSubject2.textContent = subject;
+
+      // Build topics for this subject
+      topicsContainer.innerHTML = "";
+      const subjectTopics = Object.keys(questions[subject]);
+      subjectTopics.forEach(topic => {
+        const topicBtn = createButton(topic, ["btn-primary-outline", "btn-wide"]);
+        topicBtn.addEventListener("click", () => {
+          selectTopic(topic);
+        });
+        topicsContainer.appendChild(topicBtn);
+      });
+
+      showScreen("topics");
+    });
+  });
+
+  function selectTopic(topic) {
+    currentTopic = topic;
+    crumbTopic.textContent = topic;
+    crumbSubject3.textContent = currentSubject;
+    crumbTopic2.textContent = currentTopic;
+    showScreen("levels");
+  }
+
+  // ---------------------------
+  // LEVEL SELECTION
+  // ---------------------------
+  document.querySelectorAll(".level-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const level = btn.dataset.level;
+      currentLevel = level;
+      crumbLevel.textContent = level;
+
+      startQuiz();
+    });
+  });
+
+  function startQuiz() {
+    const levelQuestions = questions[currentSubject][currentTopic][currentLevel];
+    currentQuestions = [...levelQuestions]; // copy
+    currentIndex = 0;
+    totalQuestions.textContent = currentQuestions.length.toString();
+    showScreen("quiz");
+    loadQuestion();
+  }
+
+  // ---------------------------
+  // QUIZ LOGIC
+  // ---------------------------
+  function loadQuestion() {
+    quizActions.innerHTML = ""; // clear extra buttons
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+
+    if (currentIndex >= currentQuestions.length) {
+      // Quiz finished
+      showQuizSummary();
+      return;
+    }
+
+    acceptingAnswers = true;
+    const qObj = currentQuestions[currentIndex];
+
+    questionNumber.textContent = (currentIndex + 1).toString();
+    questionText.textContent = qObj.q;
+
+    // Build options
+    optionsContainer.innerHTML = "";
+    qObj.options.forEach((opt, index) => {
+      const optBtn = createButton(opt, ["option-btn"]);
+      optBtn.classList.add("btn-primary-outline");
+      optBtn.dataset.index = index;
+      optBtn.addEventListener("click", () => handleAnswer(optBtn, index));
+      optionsContainer.appendChild(optBtn);
+    });
+  }
+
+  function handleAnswer(button, selectedIndex) {
+    if (!acceptingAnswers) return;
+    acceptingAnswers = false;
+
+    const qObj = currentQuestions[currentIndex];
+    const correctIndex = qObj.answer;
+
+    const optionButtons = optionsContainer.querySelectorAll(".option-btn");
+    optionButtons.forEach((btn, idx) => {
+      btn.disabled = true;
+      if (idx === correctIndex) {
+        btn.classList.add("correct");
+      }
+    });
+
+    if (selectedIndex === correctIndex) {
+      button.classList.add("correct");
+      feedbackEl.textContent = "✅ Correct! +10 points";
+      feedbackEl.classList.add("correct");
+
+      score += pointsPerCorrect;
+      updateScoreDisplay();
+    } else {
+      button.classList.add("incorrect");
+      feedbackEl.textContent = "❌ Not quite. The correct answer is highlighted in green.";
+      feedbackEl.classList.add("incorrect");
+    }
+
+    // Add "Next" or "Finish" button
+    const isLastQuestion = currentIndex === currentQuestions.length - 1;
+    const nextBtnText = isLastQuestion ? "Finish Level" : "Next Question →";
+    const nextBtn = createButton(nextBtnText, ["btn-primary", "btn-wide"]);
+    nextBtn.addEventListener("click", () => {
+      currentIndex++;
+      loadQuestion();
+    });
+    quizActions.innerHTML = "";
+    quizActions.appendChild(nextBtn);
+  }
+
+  function showQuizSummary() {
+    optionsContainer.innerHTML = "";
+    questionText.textContent = `Level Complete! 🎉`;
+    feedbackEl.textContent = `You answered all questions for ${currentTopic} (${currentLevel}) in ${currentSubject}. Your total score is ${score} points.`;
+    feedbackEl.className = "feedback correct";
+
+    quizActions.innerHTML = "";
+
+    const playAgainBtn = createButton("Play this Level Again", ["btn-primary"]);
+    playAgainBtn.addEventListener("click", () => {
+      startQuiz();
+    });
+
+    const chooseLevelBtn = createButton("Choose Another Level", ["btn-primary-outline", "btn-small"]);
+    chooseLevelBtn.addEventListener("click", () => {
+      showScreen("levels");
+    });
+
+    const chooseTopicBtn = createButton("Choose Another Topic", ["btn-primary-outline", "btn-small"]);
+    chooseTopicBtn.addEventListener("click", () => {
+      showScreen("topics");
+    });
+
+    const chooseSubjectBtn = createButton("Back to Subjects", ["btn-primary-outline", "btn-small"]);
+    chooseSubjectBtn.addEventListener("click", () => {
+      showScreen("subjects");
+    });
+
+    quizActions.appendChild(playAgainBtn);
+    quizActions.appendChild(chooseLevelBtn);
+    quizActions.appendChild(chooseTopicBtn);
+    quizActions.appendChild(chooseSubjectBtn);
+  }
+
+  // ---------------------------
+  // NAVIGATION BUTTONS
+  // ---------------------------
+  backToSubjectsBtn.addEventListener("click", () => {
+    showScreen("subjects");
+  });
+
+  backToTopicsBtn.addEventListener("click", () => {
+    showScreen("topics");
+  });
+
+  // Initialize score view
+  updateScoreDisplay();
+</script>
+
+</body>
+</html>
